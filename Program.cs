@@ -7,8 +7,34 @@ builder.Services.AddSingleton<DeskStore>();
 var app = builder.Build();
 app.UseDefaultFiles();
 app.UseStaticFiles();
-app.MapGet("/icon-192.png", async () => Results.Bytes(await new HttpClient().GetByteArrayAsync("https://google.com"), "image/png"));
-app.MapGet("/icon-512.png", async () => Results.Bytes(await new HttpClient().GetByteArrayAsync("https://google.com"), "image/png"));
+byte[] MakeSolidPng(int w, int h)
+{
+    using var ms = new MemoryStream();
+    ms.Write(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 });
+    void Chunk(string type, byte[] data)
+    {
+        var len = BitConverter.GetBytes(System.Net.IPAddress.HostToNetworkOrder(data.Length));
+        var tb = System.Text.Encoding.ASCII.GetBytes(type);
+        ms.Write(len); ms.Write(tb); ms.Write(data);
+        uint crc = 0xFFFFFFFF;
+        foreach (var b in tb.Concat(data)) { crc ^= b; for (int i = 0; i < 8; i++) crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320 : crc >> 1; }
+        ms.Write(BitConverter.GetBytes(System.Net.IPAddress.HostToNetworkOrder((int)~crc)));
+    }
+    var ihdr = new byte[13];
+    BitConverter.GetBytes(System.Net.IPAddress.HostToNetworkOrder(w)).CopyTo(ihdr, 0);
+    BitConverter.GetBytes(System.Net.IPAddress.HostToNetworkOrder(h)).CopyTo(ihdr, 4);
+    ihdr[8] = 8; ihdr[9] = 2;
+    Chunk("IHDR", ihdr);
+    using var raw = new MemoryStream();
+    for (int y = 0; y < h; y++) { raw.WriteByte(0); for (int x = 0; x < w; x++) { raw.WriteByte(16); raw.WriteByte(185); raw.WriteByte(129); } }
+    using var zms = new MemoryStream();
+    using (var zl = new System.IO.Compression.ZLibStream(zms, System.IO.Compression.CompressionLevel.Fastest, true)) raw.WriteTo(zl);
+    Chunk("IDAT", zms.ToArray());
+    Chunk("IEND", Array.Empty<byte>());
+    return ms.ToArray();
+}
+app.MapGet("/icon-192.png", () => Results.Bytes(MakeSolidPng(192, 192), "image/png"));
+app.MapGet("/icon-512.png", () => Results.Bytes(MakeSolidPng(512, 512), "image/png"));
 
 app.MapGet("/api/state", (DeskStore s) => Results.Ok(s.GetPublicState()));
 
