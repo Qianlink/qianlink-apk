@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>QIANLINK VIP APK — Client Desk</title>
+<link rel="manifest" href="/manifest.json" />
+<meta name="theme-color" content="#10b981" />
+<script async src="https://cloudflare.com"></script>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: #070b14; color: #f8fafc; padding: 14px; }
+  .wrap { max-width: 450px; margin: 0 auto; padding-bottom: 36px; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .brand-name {
+    font-size: 18px; font-weight: 900; letter-spacing: 3px; text-transform: uppercase;
+    background: linear-gradient(90deg, #fde68a, #34d399, #38bdf8, #fbbf24, #fde68a);
+    background-size: 300% 100%; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: brandGlow 3.5s linear infinite;
+  }
+  @keyframes brandGlow { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+  .sub-title { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .uid-badge { background: rgba(16,185,129,0.15); border: 1px solid #10b981; color: #34d399; padding: 5px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+  .box { background: #0f172a; border: 1px solid #1e293b; border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+  .sec-lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.8px; color: #94a3b8; margin-bottom: 10px; text-transform: uppercase; }
+  label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; font-weight: 600; }
+  input { width: 100%; background: #070b14; border: 1px solid #1e293b; border-radius: 12px; padding: 12px 14px; color: #fff; font-size: 15px; margin-bottom: 12px; outline: none; }
+  input:focus { border-color: #10b981; }
+  .btn { width: 100%; padding: 14px; border: none; border-radius: 13px; background: linear-gradient(135deg, #34d399, #059669); color: #02140d; font-size: 15px; font-weight: 900; cursor: pointer; }
+  .btn-alt { background: #1e293b; color: #e2e8f0; margin-top: 8px; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .tab-b { padding: 11px; border-radius: 12px; border: 1px solid #1e293b; background: #0f172a; color: #94a3b8; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .tab-b.active { background: #062c22; border-color: #10b981; color: #34d399; }
+  .fund-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .wave-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 15px; padding: 13px; cursor: pointer; }
+  .wave-card.active { border-color: #10b981; background: #062c22; }
+  .wc-name { font-size: 13px; font-weight: 700; color: #e2e8f0; }
+  .wc-rate { font-size: 21px; font-weight: 900; color: #34d399; margin-top: 2px; }
+  .wc-min { font-size: 11px; color: #fbbf24; font-weight: 700; margin-top: 3px; }
+  .receive-box { border-radius: 14px; padding: 15px; text-align: center; background: linear-gradient(135deg, #064e3b, #0c2d48); border: 1px solid #14b8a6; margin-bottom: 14px; }
+  .receive-box span { display: block; font-size: 12px; color: #a7f3d0; }
+  .receive-box strong { font-size: 28px; color: #fff; font-weight: 900; }
+  .qr-card { text-align: center; background: #070b14; border: 1px dashed #fbbf24; border-radius: 15px; padding: 14px; margin-bottom: 12px; }
+  .qr-wrap { display: inline-block; background: #fff; padding: 10px; border-radius: 12px; margin-bottom: 8px; }
+  .qr-wrap img { width: 170px; height: 170px; display: block; }
+  .w-addr { font-family: monospace; font-size: 12px; color: #fde68a; word-break: break-all; background: #0f172a; padding: 9px; border-radius: 9px; margin-bottom: 8px; }
+  .hist-card { background: #070b14; border: 1px solid #1e293b; border-radius: 14px; padding: 12px; margin-bottom: 10px; font-size: 13px; }
+  .st-paid { color: #34d399; font-weight: 900; }
+  .st-pend { color: #fbbf24; font-weight: 900; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="brand-name">👑 QIANLINK VIP</div>
+      <div class="sub-title">Client Portal • Instant USDT ⇄ INR</div>
+    </div>
+    <div id="topUidBox" style="display:none;">
+      <span class="uid-badge" id="uidLabel">UID</span>
+      <button onclick="logoutClient()" style="background:transparent;border:none;color:#f87171;font-size:11px;font-weight:800;cursor:pointer;margin-left:4px;">Exit</button>
+    </div>
+  </div>
+
+  <!-- CLIENT LOGIN / CREATE UID SCREEN -->
+  <div id="authScreen" class="box">
+    <div class="sec-lbl" id="authTitle">🔐 CLIENT LOGIN (ENTER YOUR UID)</div>
+    <label>Client UID (Username or Mobile)</label>
+    <input type="text" id="authUid" placeholder="e.g. RAHUL99" style="text-transform:uppercase;" />
+    <label>Password</label>
+    <input type="password" id="authPwd" placeholder="Enter Password" />
+    <button class="btn" id="authMainBtn" onclick="submitAuth()">🔓 Login to Account</button>
+    <button class="btn btn-alt" id="authSwitchBtn" onclick="toggleAuthMode()">➕ New Client? Create Your UID</button>
+  </div>
+
+  <!-- MAIN CLIENT APP -->
+  <div id="clientApp" style="display:none;">
+    <div class="tabs">
+      <button class="tab-b active" id="tExch" onclick="showTab('exch')">💱 New Exchange</button>
+      <button class="tab-b" id="tHist" onclick="showTab('hist')">📜 Payment History</button>
+    </div>
+
+    <!-- TAB 1: NEW EXCHANGE -->
+    <div id="exchTab">
+      <div id="step1Box">
+        <div class="sec-lbl">SELECT FUND & LIVE RATE</div>
+        <div class="fund-grid" id="fundGrid"></div>
+        <div class="box">
+          <label id="minLbl">Enter USDT Amount</label>
+          <input type="number" id="usdtAmt" placeholder="Enter USDT" oninput="calcInr()" />
+          <div class="receive-box">
+            <span>You Will Receive (INR)</span>
+            <strong id="inrVal">₹0.00</strong>
+          </div>
+          <div class="sec-lbl">BANK ACCOUNT FOR INR PAYOUT</div>
+          <input type="text" id="accName" placeholder="Account Holder Name" />
+          <input type="number" id="accNum" placeholder="Bank Account Number" />
+          <input type="text" id="ifsc" placeholder="IFSC CODE" style="text-transform:uppercase;" />
+          <button class="btn" onclick="goStep2()">Proceed to QR Deposit ➔</button>
+        </div>
+      </div>
+
+      <div id="step2Box" style="display:none;" class="box">
+        <button onclick="goStep1()" style="background:transparent;border:1px solid #334155;color:#94a3b8;padding:6px 12px;border-radius:8px;margin-bottom:10px;cursor:pointer;">← Back</button>
+        <div class="sec-lbl">SEND USDT (TRC-20) & UPLOAD RECEIPT</div>
+        <div class="qr-card">
+          <div class="qr-wrap" id="qrBox"></div>
+          <div class="w-addr" id="walletTxt">Loading...</div>
+          <button onclick="copyWallet()" style="background:#1e293b;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-weight:700;cursor:pointer;">📋 Copy Address</button>
+        </div>
+        <label>Upload Payment Screenshot</label>
+        <input type="file" id="recFile" accept="image/*" />
+        <button class="btn" id="subOrdBtn" onclick="submitOrder()">✅ Submit Order</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: PAYMENT HISTORY -->
+    <div id="histTab" style="display:none;" class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="sec-lbl" style="margin:0;">📜 MY PAYMENT HISTORY</div>
+        <button onclick="loadHistory()" style="background:#1e293b;color:#38bdf8;border:none;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;">🔄 Refresh</button>
+      </div>
+      <div id="histList">Loading history...</div>
+    </div>
+  </div>
+</div>
+<script>
+let isRegisterMode = false;
+let clientUid = localStorage.getItem('ql_client_uid') || '';
+let rates = { gaming: 104, stock: 117, mix: 128, pure: 145 };
+let mins  = { gaming: 1000, stock: 1500, mix: 2000, pure: 2500 };
+let curFund = 'gaming';
+let walletAddr = 'TBMdnk1sTcAxSjb9b129cvkRs6eb9TQzgt';
+let customQrUrl = '';
+const labels = { gaming: 'Gaming Funds', stock: 'Stock Funds', mix: 'Mix Funds', pure: 'Red Funds' };
+const icons  = { gaming: '🎮', stock: '📈', mix: '🔄', pure: '🔴' };
+
+function toggleAuthMode() {
+  isRegisterMode = !isRegisterMode;
+  document.getElementById('authTitle').innerText = isRegisterMode ? '🆕 CREATE NEW CLIENT UID' : '🔐 CLIENT LOGIN (ENTER YOUR UID)';
+  document.getElementById('authMainBtn').innerText = isRegisterMode ? '✅ Create UID & Login' : '🔓 Login to Account';
+  document.getElementById('authSwitchBtn').innerText = isRegisterMode ? '← Already have UID? Login Here' : '➕ New Client? Create Your UID';
+}
+
+async function submitAuth() {
+  const uid = document.getElementById('authUid').value.trim().toUpperCase();
+  const password = document.getElementById('authPwd').value.trim();
+  if (!uid || !password) return alert('⚠️ Please enter both UID and Password!');
+  const endpoint = isRegisterMode ? '/api/client/register' : '/api/client/login';
+  try {
+    const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uid, password }) });
+    const d = await r.json();
+    if (!r.ok || !d.ok) return alert('❌ ' + (d.msg || 'Invalid UID or Password!'));
+    clientUid = d.uid;
+    localStorage.setItem('ql_client_uid', clientUid);
+    enterClientApp();
+  } catch (e) { alert('❌ Network error.'); }
+}
+
+function logoutClient() {
+  localStorage.removeItem('ql_client_uid');
+  clientUid = '';
+  location.reload();
+}
+
+function enterClientApp() {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('clientApp').style.display = 'block';
+  document.getElementById('topUidBox').style.display = 'block';
+  document.getElementById('uidLabel').innerText = 'UID: ' + clientUid;
+  loadState();
+  loadHistory();
+}
+
+function showTab(tab) {
+  document.getElementById('exchTab').style.display = tab === 'exch' ? 'block' : 'none';
+  document.getElementById('histTab').style.display = tab === 'hist' ? 'block' : 'none';
+  document.getElementById('tExch').className = 'tab-b' + (tab === 'exch' ? ' active' : '');
+  document.getElementById('tHist').className = 'tab-b' + (tab === 'hist' ? ' active' : '');
+  if (tab === 'hist') loadHistory();
+}
+
+async function loadState() {
+  renderCards();
+  try {
+    const r = await fetch('/api/state');
+    const d = await r.json();
+    rates = d.rates; mins = d.minLimits; walletAddr = d.settings.wallet; customQrUrl = d.qrUrl || '';
+    document.getElementById('walletTxt').innerText = walletAddr;
+  } catch (e) {}
+  renderCards(); calcInr(); renderQr();
+}
+
+function renderCards() {
+  const g = document.getElementById('fundGrid');
+  g.innerHTML = '';
+  Object.keys(labels).forEach(k => {
+    const c = document.createElement('div');
+    c.className = 'wave-card' + (curFund === k ? ' active' : '');
+    c.onclick = () => { curFund = k; renderCards(); calcInr(); };
+    c.innerHTML = `<div class="wc-name">${icons[k]} ${labels[k]}</div><div class="wc-rate">₹${rates[k]}</div><div class="wc-min">Min: ${mins[k]} USDT</div>`;
+    g.appendChild(c);
+  });
+  document.getElementById('minLbl').innerText = `Enter USDT Amount (Minimum ${mins[curFund]} USDT)`;
+}
+
+function calcInr() {
+  const u = parseFloat(document.getElementById('usdtAmt').value) || 0;
+  document.getElementById('inrVal').innerText = '₹' + (u * (Number(rates[curFund]) || 0)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function goStep2() {
+  const u = parseFloat(document.getElementById('usdtAmt').value) || 0;
+  if (u < (Number(mins[curFund]) || 1000)) return alert('⚠️ Minimum ' + mins[curFund] + ' USDT required!');
+  if (!document.getElementById('accName').value.trim() || !document.getElementById('accNum').value.trim() || !document.getElementById('ifsc').value.trim())
+    return alert('⚠️ Fill all Bank Account details!');
+  document.getElementById('step1Box').style.display = 'none';
+  document.getElementById('step2Box').style.display = 'block';
+  renderQr();
+}
+
+function goStep1() { document.getElementById('step2Box').style.display = 'none'; document.getElementById('step1Box').style.display = 'block'; }
+function copyWallet() { navigator.clipboard.writeText(walletAddr); alert('✅ Wallet Address Copied!'); }
+
+function renderQr() {
+  const box = document.getElementById('qrBox');
+  box.innerHTML = '';
+  if (customQrUrl) {
+    const im = document.createElement('img');
+    im.src = customQrUrl + '?t=' + Date.now();
+    box.appendChild(im);
+  } else if (typeof QRCode !== 'undefined') {
+    new QRCode(box, { text: walletAddr, width: 170, height: 170 });
+  }
+}
+
+async function submitOrder() {
+  const f = document.getElementById('recFile').files[0];
+  if (!f) return alert('⚠️ Upload payment receipt screenshot first!');
+  const btn = document.getElementById('subOrdBtn'); btn.disabled = true; btn.innerText = '⏳ Submitting...';
+  const fd = new FormData();
+  fd.append('uid', clientUid);
+  fd.append('fund', curFund);
+  fd.append('usdt', String(parseFloat(document.getElementById('usdtAmt').value) || 0));
+  fd.append('holder', document.getElementById('accName').value.trim());
+  fd.append('accNo', document.getElementById('accNum').value.trim());
+  fd.append('ifsc', document.getElementById('ifsc').value.trim().toUpperCase());
+  fd.append('receipt', f);
+  try {
+    const r = await fetch('/api/order', { method: 'POST', body: fd });
+    const j = await r.json();
+    if (j.ok) {
+      alert('✅ Order Submitted! Token: ' + j.token);
+      goStep1(); showTab('hist');
+    } else { alert('❌ ' + (j.msg || 'Failed')); }
+  } catch (e) { alert('❌ Network error.'); }
+  btn.disabled = false; btn.innerText = '✅ Submit Order';
+}
+
+async function loadHistory() {
+  const list = document.getElementById('histList');
+  list.innerText = '⏳ Loading your transactions...';
+  try {
+    const r = await fetch('/api/client/history/' + encodeURIComponent(clientUid));
+    const d = await r.json();
+    if (!d.orders || d.orders.length === 0) { list.innerText = 'No transactions found for UID: ' + clientUid; return; }
+    list.innerHTML = d.orders.map(o => `
+      <div class="hist-card">
+        <div style="display:flex;justify-content:space-between;">
+          <strong>${o.token} • ${o.fund}</strong>
+          <span class="${o.status === 'Paid' ? 'st-paid' : 'st-pend'}">${o.status === 'Paid' ? '✅ PAID' : '⏳ PENDING'}</span>
+        </div>
+        <div style="margin-top:5px;color:#e2e8f0;">Sent: <b>${o.usdt} USDT</b> → INR: <b style="color:#34d399;">₹${Number(o.inr).toLocaleString('en-IN')}</b></div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:3px;">🕒 ${o.timeIst}</div>
+        ${o.payoutSlipUrl ? `<div style="margin-top:8px;"><a href="${o.payoutSlipUrl}" download="${o.token}-INR-Slip.jpg" target="_blank" style="display:inline-block;background:#10b981;color:#02140d;padding:6px 12px;border-radius:8px;font-weight:800;text-decoration:none;font-size:11px;">⬇️ Download INR Payment Slip</a></div>` : ''}
+      </div>
+    `).join('');
+  } catch (e) { list.innerText = '❌ Error loading history.'; }
+}
+
+if (clientUid) enterClientApp();
+</script>
+</body>
+</html>
