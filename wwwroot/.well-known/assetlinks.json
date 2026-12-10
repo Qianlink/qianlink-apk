@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.onrender.qianlink_apk.twa",
+        "sha256_cert_fingerprints": ["4F:2C:77:90:66:EB:AD:11:35:17:34:AF:58:CC:03:C0:A8:2E:F6:77:92:AF:61:5B:58:91:C0:26:4C:C4:FA:BD"]
+      }
+    }]
