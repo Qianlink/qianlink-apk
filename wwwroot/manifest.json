@@ -1,15 +1,17 @@
 {
   "name": "QIANLINK VIP Desk",
   "short_name": "QIANLINK",
+  "description": "VIP Live USDT to INR Exchange and Client Payment History Desk",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#070b14",
   "theme_color": "#10b981",
   "icons": [
     {
-      "src": "https://flaticon.com",
+      "src": "/icon.svg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }
