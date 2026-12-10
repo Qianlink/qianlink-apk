@@ -7,6 +7,8 @@ builder.Services.AddSingleton<DeskStore>();
 var app = builder.Build();
 app.UseDefaultFiles();
 app.UseStaticFiles();
+app.MapGet("/icon-192.png", () => Results.File(PngGen.MakeSolidPng(192, 192, 16, 185, 129), "image/png"));
+app.MapGet("/icon-512.png", () => Results.File(PngGen.MakeSolidPng(512, 512, 16, 185, 129), "image/png"));
 
 app.MapGet("/api/state", (DeskStore s) => Results.Ok(s.GetPublicState()));
 
@@ -399,3 +401,38 @@ public class DeskStore
         catch { }
     }
 }
+public static class PngGen
+{
+    public static byte[] MakeSolidPng(int w, int h, byte r, byte g, byte b)
+    {
+        using var ms = new MemoryStream();
+        ms.Write(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 });
+        WriteChunk(ms, "IHDR", BitConverter.GetBytes(System.Net.IPAddress.HostToNetworkOrder(w))
+            .Concat(BitConverter.GetBytes(System.Net.IPAddress.HostToNetworkOrder(h)))
+            .Concat(new byte[] { 8, 2, 0, 0, 0 }).ToArray());
+        int rowLen = 1 + w * 3;
+        byte[] raw = new byte[rowLen * h];
+        for (int y = 0; y < h; y++)
+        {
+            int off = y * rowLen;
+            raw[off] = 0;
+            for (int x = 0; x < w; x++) { raw[off + 1 + x * 3] = r; raw[off + 2 + x * 3] = g; raw[off + 3 + x * 3] = b; }
+        }
+        using var zms = new MemoryStream();
+        using (var zlib = new System.IO.Compression.ZLibStream(zms, System.IO.Compression.CompressionLevel.Fastest, true))
+            zlib.Write(raw, 0, raw.Length);
+        WriteChunk(ms, "IDAT", zms.ToArray());
+        WriteChunk(ms, "IEND", Array.Empty<byte>());
+        return ms.ToArray();
+    }
+    private static void WriteChunk(Stream s, string type, byte[] data)
+    {
+        s.Write(BitConverter.GetBytes(System.Net.IPAddress.HostToNetworkOrder(data.Length)));
+        byte[] t = System.Text.Encoding.ASCII.GetBytes(type);
+        s.Write(t); s.Write(data);
+        uint crc = 0xFFFFFFFF;
+        foreach (byte bt in t.Concat(data)) { crc ^= bt; for (int k = 0; k < 8; k++) crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320 : crc >> 1; }
+        s.Write(BitConverter.GetBytes(System.Net.IPAddress.HostToNetworkOrder((int)(crc ^ 0xFFFFFFFF))));
+    }
+}
+
