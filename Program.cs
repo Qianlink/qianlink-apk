@@ -7,8 +7,8 @@ builder.Services.AddSingleton<DeskStore>();
 var app = builder.Build();
 app.UseDefaultFiles();
 app.UseStaticFiles();
-app.MapGet("/icon-192.png", () => Results.File(PngGen.MakeSolidPng(192, 192, 16, 185, 129), "image/png"));
-app.MapGet("/icon-512.png", () => Results.File(PngGen.MakeSolidPng(512, 512, 16, 185, 129), "image/png"));
+app.MapGet("/icon-192.png", async () => Results.Bytes(await new HttpClient().GetByteArrayAsync("https://google.com"), "image/png"));
+app.MapGet("/icon-512.png", async () => Results.Bytes(await new HttpClient().GetByteArrayAsync("https://google.com"), "image/png"));
 
 app.MapGet("/api/state", (DeskStore s) => Results.Ok(s.GetPublicState()));
 
