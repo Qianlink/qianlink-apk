@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QIANLINK VIP APK — Admin Panel</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { margin: 0; background: #070b14; color: #f8fafc; padding: 14px; }
+  .wrap { max-width: 720px; margin: 0 auto; padding-bottom: 40px; }
+  .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  h1 { font-size: 20px; margin: 0 0 12px; color: #34d399; }
+  h2 { font-size: 15px; margin: 0 0 10px; color: #fde68a; }
+  label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; font-weight: 600; }
+  input { width: 100%; background: #070b14; border: 1px solid #1e293b; border-radius: 10px; padding: 10px 12px; color: #fff; font-size: 14px; margin-bottom: 10px; outline: none; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; background: linear-gradient(135deg, #34d399, #059669); color: #02140d; }
+  .btn-amber { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #160c02; }
+  .btn-red { background: #ef4444; color: #fff; }
+  .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; background: #10b981; color: #02140d; }
+  .status-bar { display: flex; justify-content: space-between; align-items: center; background: #070b14; padding: 12px; border-radius: 12px; border: 1px solid #1e293b; }
+  .order-card { background: #070b14; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 10px; font-size: 13px; }
+  .uid-tag { background: rgba(56,189,248,0.15); border: 1px solid #38bdf8; color: #7dd3fc; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; }
+  .rec-img { max-width: 100%; max-height: 220px; border-radius: 8px; margin-top: 8px; display: block; border: 1px solid #1e293b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>👑 QIANLINK VIP APK — ADMIN CONTROL</h1>
+  <div class="card" id="loginBox">
+    <label>Admin Password</label>
+    <input type="password" id="pwdIn" placeholder="Enter Admin Password" />
+    <button class="btn" onclick="doLogin()">🔐 Unlock Admin Panel</button>
+  </div>
+
+  <div id="panel" style="display:none;">
+    <div class="card">
+      <div class="status-bar">
+        <div><strong>Desk Status:</strong> <span id="deskStTxt" style="color:#34d399;font-weight:800;">OPEN</span></div>
+        <button class="btn-sm" onclick="toggleDesk()">Toggle Open / Close</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1. Live Rates (INR) & Minimum USDT Limits</h2>
+      <div class="grid2">
+        <div><label>Gaming Rate (₹)</label><input type="number" id="r_gaming" /></div>
+        <div><label>Gaming Min USDT</label><input type="number" id="m_gaming" /></div>
+        <div><label>Stock Rate (₹)</label><input type="number" id="r_stock" /></div>
+        <div><label>Stock Min USDT</label><input type="number" id="m_stock" /></div>
+        <div><label>Mix Rate (₹)</label><input type="number" id="r_mix" /></div>
+        <div><label>Mix Min USDT</label><input type="number" id="m_mix" /></div>
+        <div><label>Red Fund Rate (₹)</label><input type="number" id="r_pure" /></div>
+        <div><label>Red Min USDT</label><input type="number" id="m_pure" /></div>
+      </div>
+      <button class="btn" onclick="saveRates()">💾 Save Rates & Limits</button>
+    </div>
+
+    <div class="card">
+      <h2>2. Wallet & Support Settings</h2>
+      <label>TRC-20 Wallet Address</label>
+      <input type="text" id="s_wallet" />
+      <label>Support Link</label>
+      <input type="text" id="s_enq" />
+      <button class="btn" onclick="saveSettings()">💾 Save Settings</button>
+    </div>
+    <div class="card">
+      <h2>3. Upload Custom QR Code Image</h2>
+      <input type="file" id="qrFile" accept="image/*" />
+      <button class="btn btn-amber" onclick="uploadQr()">📤 Upload QR Image</button>
+    </div>
+
+    <div class="card">
+      <h2>4. Change Admin Password</h2>
+      <div class="grid2">
+        <input type="password" id="oldP" placeholder="Old Password" />
+        <input type="password" id="newP" placeholder="New Password" />
+      </div>
+      <button class="btn btn-red" onclick="changePass()">🔑 Update Password</button>
+    </div>
+
+    <div class="card">
+      <h2>5. Registered Clients & Live Orders</h2>
+      <div id="clientCount" style="color:#38bdf8;font-size:12px;font-weight:700;margin-bottom:10px;"></div>
+      <div id="ordersList">No orders yet.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let adminPwd = "";
+let isDeskOpen = true;
+
+async function doLogin() {
+  adminPwd = document.getElementById("pwdIn").value.trim();
+  const r = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: adminPwd }) });
+  if (!r.ok) return alert("❌ Wrong Password!");
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("panel").style.display = "block";
+  loadAdminData();
+}
+
+async function loadAdminData() {
+  const r = await fetch("/api/admin/state", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: adminPwd }) });
+  const d = await r.json();
+  isDeskOpen = d.isOpen;
+  document.getElementById("deskStTxt").innerText = isDeskOpen ? "OPEN (LIVE)" : "CLOSED";
+  document.getElementById("deskStTxt").style.color = isDeskOpen ? "#34d399" : "#f87171";
+
+  ["gaming","stock","mix","pure"].forEach(k => {
+    document.getElementById("r_" + k).value = d.rates[k];
+    document.getElementById("m_" + k).value = d.minLimits[k];
+  });
+  document.getElementById("s_wallet").value = d.settings.wallet || "";
+  document.getElementById("s_enq").value = d.settings.enquiryLink || "";
+  document.getElementById("clientCount").innerText = "Total Registered Client UIDs: " + (d.clients ? d.clients.length : 0);
+
+  const ol = document.getElementById("ordersList");
+  if (!d.orders || d.orders.length === 0) { ol.innerText = "No orders yet."; return; }
+  ol.innerHTML = d.orders.map(o => `
+    <div class="order-card">
+      <div><strong>${o.token}</strong> <span class="uid-tag">UID: ${o.clientUid}</span> • ${o.fund} • <b>${o.usdt} USDT</b> → <b style="color:#fbbf24;">₹${o.inr}</b> [${o.status}]</div>
+      <div style="color:#a7f3d0;margin-top:4px;">Name: ${o.holder} | A/C: ${o.accNo} | IFSC: ${o.ifsc}</div>
+      <div style="color:#94a3b8;font-size:11px;">${o.timeIst}</div>
+      ${o.receiptUrl ? `<a href="${o.receiptUrl}" target="_blank"><img src="${o.receiptUrl}" class="rec-img" /></a>` : ""}
+      ${o.status === "Pending" ? `
+        <div style="margin-top:8px;">
+          <input type="file" id="slip_${o.token}" accept="image/*" style="margin-bottom:6px;" />
+          <button class="btn-sm" onclick="markPaid('${o.token}')">✅ Upload INR Slip & Mark Paid</button>
+        </div>` : `<div style="color:#34d399;font-weight:700;margin-top:6px;">✅ Paid & Added to Client History</div>`}
+    </div>
+  `).join("");
+}
+
+async function toggleDesk() {
+  await fetch("/api/admin/toggle-desk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: adminPwd, isOpen: !isDeskOpen }) });
+  loadAdminData();
+}
+
+async function saveRates() {
+  const rates = {}, minLimits = {};
+  ["gaming","stock","mix","pure"].forEach(k => {
+    rates[k] = parseFloat(document.getElementById("r_" + k).value) || 0;
+    minLimits[k] = parseFloat(document.getElementById("m_" + k).value) || 0;
+  });
+  await fetch("/api/rates", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: adminPwd, rates, minLimits }) });
+  alert("✅ Rates Saved!");
+}
+
+async function saveSettings() {
+  const settings = {
+    wallet: document.getElementById("s_wallet").value.trim(),
+    enquiryLink: document.getElementById("s_enq").value.trim()
+  };
+  await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: adminPwd, settings }) });
+  alert("✅ Settings Saved!");
+}
+
+async function uploadQr() {
+  const f = document.getElementById("qrFile").files;
+  if (!f) return alert("Select QR image first!");
+  const fd = new FormData(); fd.append("password", adminPwd); fd.append("qr", f);
+  await fetch("/api/upload-qr", { method: "POST", body: fd });
+  alert("✅ QR Uploaded!");
+}
+
+async function markPaid(token) {
+  const f = document.getElementById("slip_" + token).files;
+  if (!f) return alert("⚠️ Select INR payment slip screenshot first!");
+  const fd = new FormData(); fd.append("password", adminPwd); fd.append("token", token); fd.append("slip", f);
+  const r = await fetch("/api/mark-paid-with-slip", { method: "POST", body: fd });
+  if (r.ok) { alert("✅ Marked Paid & Added to Client History!"); loadAdminData(); }
+}
+
+async function changePass() {
+  const r = await fetch("/api/admin/password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ oldPassword: document.getElementById("oldP").value, newPassword: document.getElementById("newP").value }) });
+  alert(r.ok ? "✅ Password Updated!" : "❌ Wrong Old Password!");
+}
+</script>
+</body>
+</html>
