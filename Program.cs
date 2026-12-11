@@ -2,9 +2,11 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()));
 builder.Services.AddSingleton<DeskStore>();
 
 var app = builder.Build();
+app.UseCors();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 byte[] MakeSolidPng(int w, int h)
@@ -183,6 +185,22 @@ app.MapPost("/api/mark-paid-with-slip", async (HttpRequest req, DeskStore s, IWe
 });
 
 var port = Environment.GetEnvironmentVariable("PORT") ?? "10000";
+app.MapGet("/api/apk-db", (IWebHostEnvironment env) =>
+{
+    var file = Path.Combine(env.ContentRootPath, "apk-db.json");
+    if (!File.Exists(file)) return Results.Ok(new { empty = true });
+    return Results.Content(File.ReadAllText(file), "application/json");
+});
+
+app.MapPost("/api/apk-db", async (HttpRequest req, IWebHostEnvironment env) =>
+{
+    using var reader = new StreamReader(req.Body);
+    var json = await reader.ReadToEndAsync();
+    var file = Path.Combine(env.ContentRootPath, "apk-db.json");
+    await File.WriteAllTextAsync(file, json);
+    return Results.Ok(new { ok = true });
+});
+
 app.Run($"http://0.0.0:{port}");
 public record PassReq(string Password);
 public record ChangePassReq(string OldPassword, string NewPassword);
