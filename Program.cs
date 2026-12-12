@@ -200,6 +200,22 @@ app.MapPost("/api/apk-db", async (HttpRequest req, IWebHostEnvironment env) =>
     await File.WriteAllTextAsync(file, json);
     return Results.Ok(new { ok = true });
 });
+app.MapGet("/api/cowpayent-db", (IWebHostEnvironment env) =>
+{
+    var file = Path.Combine(env.ContentRootPath, "cowpayent-db.json");
+    if (!File.Exists(file)) return Results.Ok(new { empty = true });
+    return Results.Content(File.ReadAllText(file), "application/json");
+});
+
+app.MapPost("/api/cowpayent-db", async (HttpRequest req, IWebHostEnvironment env) =>
+{
+    using var reader = new StreamReader(req.Body);
+    var json = await reader.ReadToEndAsync();
+    var file = Path.Combine(env.ContentRootPath, "cowpayent-db.json");
+    await File.WriteAllTextAsync(file, json);
+    return Results.Ok(new { ok = true });
+});
+
 
 app.Run($"http://0.0.0:{port}");
 public record PassReq(string Password);
